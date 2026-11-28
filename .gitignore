@@ -1,0 +1,6 @@
+# 個人データ（MulmoClaude からの移行ファイル・書き出したバックアップ）は公開しない
+backup-initial.json
+backup*.json
+reading-savings-backup-*.json
+.DS_Store
+node_modules/
