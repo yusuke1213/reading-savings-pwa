@@ -516,3 +516,8 @@ body.sheet-open { overflow: hidden; }
 .install-banner { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
 .install-banner .icon-btn { background: #eef1f6; color: var(--ink); }
 .share-ico { display: inline-block; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; color: #1a73e8; font-weight: 700; }
+
+/* 画面下の固定要素（タブバー・案内バナー）にボタンが隠れないよう、スクロール時の余白を確保する */
+html { scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px); }
+body.has-banner .view { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 130px); }
+html:has(body.has-banner) { scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 130px); }

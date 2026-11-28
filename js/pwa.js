@@ -17,7 +17,13 @@ function banner(className, html) {
   el.setAttribute("role", "status");
   el.innerHTML = html;
   document.body.append(el);
+  syncBannerSpace();
   return el;
+}
+
+/** バナーが出ている間は、ページ下の余白を広げてボタンが隠れないようにする */
+function syncBannerSpace() {
+  document.body.classList.toggle("has-banner", !!document.querySelector(".float-banner"));
 }
 
 function showUpdate(worker) {
@@ -79,6 +85,7 @@ function showInstallHint() {
   );
   el.querySelector("button").onclick = () => {
     el.remove();
+    syncBannerSpace();
     try {
       localStorage.setItem(HINT_DISMISSED_KEY, "1");
     } catch {
