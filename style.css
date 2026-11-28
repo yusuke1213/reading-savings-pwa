@@ -521,3 +521,4 @@ body.sheet-open { overflow: hidden; }
 html { scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px); }
 body.has-banner .view { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 130px); }
 html:has(body.has-banner) { scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 130px); }
+body.has-banner .toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 150px); }
