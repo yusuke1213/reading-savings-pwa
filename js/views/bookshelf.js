@@ -22,15 +22,13 @@ function bookHtml(b) {
 
 function shelfHtml(shelf, books) {
   const list = shelfBooks(books, shelf.status);
-  const body = list.length ? list.map(bookHtml).join("") : '<div class="shelf-empty">まだありません</div>';
+  const body = list.length ? list.map(bookHtml).join("") : `<div class="shelf-empty">${shelf.note}はまだありません</div>`;
   return `
-    <section class="shelf">
-      <header class="shelf-title">
-        <h2>${shelf.status}<small>${shelf.note}</small></h2>
-        <span class="shelf-meta">${list.length}冊・${yen(sumPrice(list))}</span>
-      </header>
+    <section class="shelf" aria-label="${shelf.status}の棚">
       <div class="shelf-inner">${body}</div>
-      <div class="shelf-board" aria-hidden="true"></div>
+      <div class="shelf-board">
+        <span class="shelf-plate"><b>${shelf.status}</b><span>${list.length}冊・${yen(sumPrice(list))}</span></span>
+      </div>
     </section>`;
 }
 

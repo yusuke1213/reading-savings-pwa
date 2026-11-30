@@ -5,7 +5,7 @@
 //   → 新しいキャッシュ rs-shell-<VERSION> に最新ファイルを取得（HTTP キャッシュを使わない）
 //   → 画面に「新しいバージョンがあります［更新］」→ 押すと切り替わって再読み込み
 //   → 古い rs-shell-* は削除
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const SHELL_CACHE = `rs-shell-${VERSION}`;
 const CDN_CACHE = "rs-cdn-v1"; // バージョン付き URL（中身が変わらない）なので版をまたいで使い回す
 const COVER_CACHE = "rs-covers-v1";
