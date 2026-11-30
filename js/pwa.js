@@ -1,4 +1,6 @@
 // Service Worker の登録、更新バナー、iPhone 向け「ホーム画面に追加」の案内。
+import { icon } from "./icons.js";
+
 const HINT_DISMISSED_KEY = "rs-install-hint-dismissed";
 
 let userRequestedUpdate = false;
@@ -80,8 +82,8 @@ function showInstallHint() {
   if (!isIos() || isStandalone() || hintDismissed()) return;
   const el = banner(
     "install-banner",
-    `<span><b>ホーム画面に追加</b>すると、アプリとして使えてデータも消えにくくなります。<br>Safari の共有ボタン <span class="share-ico" aria-label="共有">⬆︎</span> →「ホーム画面に追加」</span>
-     <button type="button" class="icon-btn" aria-label="閉じる">✕</button>`,
+    `<span><b>ホーム画面に追加</b>すると、アプリとして使えてデータも消えにくくなります。<br>Safari の共有ボタン <span class="share-ico" aria-label="共有">${icon("share", 16)}</span> →「ホーム画面に追加」</span>
+     <button type="button" class="icon-btn" aria-label="閉じる">${icon("close", 18)}</button>`,
   );
   el.querySelector("button").onclick = () => {
     el.remove();

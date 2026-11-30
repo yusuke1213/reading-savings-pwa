@@ -1,5 +1,6 @@
 // 起動処理と画面切替（#passbook / #shelf / #register / #dashboard / #settings のハッシュルーティング）。
 import { requestPersistence } from "./js/db.js";
+import { icon } from "./js/icons.js";
 import { setupPwa } from "./js/pwa.js";
 import { esc, installCoverFallback } from "./js/ui.js";
 import { BOOKS_CHANGED } from "./js/views/detail.js";
@@ -53,6 +54,9 @@ function show() {
 function onBooksChanged() {
   if (currentRoute() !== "register") renderCurrent();
 }
+
+/* タブバーとヘッダーのアイコンを差し込む（index.html は data-icon だけ持つ） */
+document.querySelectorAll("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon, 24)));
 
 installCoverFallback();
 window.addEventListener("hashchange", show);

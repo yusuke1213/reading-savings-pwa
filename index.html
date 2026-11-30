@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#1e3a6b">
+    <meta name="theme-color" content="#1b2a40">
     <meta name="format-detection" content="telephone=no">
     <meta name="description" content="読み終えた本の定価を「貯金」として記録するアプリ">
     <title>読書貯金</title>
@@ -26,21 +26,16 @@
   <body>
     <header class="appbar">
       <h1 id="pageTitle">読書貯金</h1>
-      <a href="#settings" class="appbar-btn" data-route="settings" aria-label="設定">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </a>
+      <a href="#settings" class="appbar-btn" data-route="settings" aria-label="設定" data-icon="gear"></a>
     </header>
 
     <main id="view" class="view"></main>
 
     <nav class="tabbar" aria-label="メニュー">
-      <a href="#passbook" data-route="passbook"><span class="ico">📒</span><span>通帳</span></a>
-      <a href="#shelf" data-route="shelf"><span class="ico">📚</span><span>本棚</span></a>
-      <a href="#register" data-route="register"><span class="ico">＋</span><span>登録</span></a>
-      <a href="#dashboard" data-route="dashboard"><span class="ico">📊</span><span>ダッシュボード</span></a>
+      <a href="#passbook" data-route="passbook" data-icon="passbook"><span>通帳</span></a>
+      <a href="#shelf" data-route="shelf" data-icon="shelf"><span>本棚</span></a>
+      <a href="#register" data-route="register" data-icon="plus"><span>登録</span></a>
+      <a href="#dashboard" data-route="dashboard" data-icon="chart"><span>ダッシュボード</span></a>
     </nav>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

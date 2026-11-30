@@ -2,6 +2,7 @@
 import { backupFileName, buildBackup, parseBackup, planMerge } from "../backup.js";
 import { clearBooks, getAllBooks, getMeta, putBooks, replaceAllBooks, setMeta } from "../db.js";
 import { countByStatus } from "../model.js";
+import { icon } from "../icons.js";
 import { esc, toast } from "../ui.js";
 import { APP_VERSION } from "../version.js";
 import { BOOKS_CHANGED } from "./detail.js";
@@ -27,14 +28,14 @@ function countsText(books) {
 }
 
 function dataHtml(books, persisted) {
-  const storage = persisted ? "保護されています" : "未保護（ホーム画面に追加すると保護されやすくなります）";
+  const storage = persisted ? "保護されています" : `未保護<span class="kv-hint">ホーム画面に追加すると保護されやすくなります</span>`;
   return `
     <section class="card">
       <h2>データ</h2>
       <dl class="kv">
         <dt>登録冊数</dt><dd>${countsText(books)}</dd>
         <dt>保存場所</dt><dd>この端末のブラウザ内</dd>
-        <dt>自動削除からの保護</dt><dd>${storage}</dd>
+        <dt>削除からの保護</dt><dd>${storage}</dd>
       </dl>
     </section>`;
 }
@@ -52,7 +53,7 @@ function exportHtml(books, lastBackupAt) {
     <section class="card">
       <h2>バックアップ</h2>
       ${lastBackupHtml(books, lastBackupAt)}
-      <button type="button" class="btn primary wide" data-act="export" ${books.length ? "" : "disabled"}>💾 バックアップを書き出す</button>
+      <button type="button" class="btn primary wide" data-act="export" ${books.length ? "" : "disabled"}>${icon("download", 20)}バックアップを書き出す</button>
       <p class="hint">iPhone では共有メニューが開きます。「"ファイル"に保存」や AirDrop で保存してください。</p>
     </section>`;
 }
@@ -61,7 +62,7 @@ function importHtml() {
   return `
     <section class="card">
       <h2>バックアップを読み込む</h2>
-      <label class="btn wide file-btn">📂 ファイルを選ぶ<input type="file" accept="application/json,.json" data-role="file" hidden></label>
+      <label class="btn wide file-btn">${icon("upload", 20)}ファイルを選ぶ<input type="file" accept="application/json,.json" data-role="file" hidden></label>
       <div data-role="preview"></div>
     </section>`;
 }

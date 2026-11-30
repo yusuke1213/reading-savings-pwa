@@ -1,6 +1,7 @@
 // 詳細・編集シート（下から出るモーダル）。保存・削除後は "books-changed" イベントを投げる。
 import { deleteBook, getBook, putBook } from "../db.js";
 import { DONE, updateBook, validateBook } from "../model.js";
+import { icon } from "../icons.js";
 import { coverHtml, esc, toast, yen } from "../ui.js";
 import { bookFieldsHtml, readBookFields, setStatus, wireBookFields } from "./book-form.js";
 
@@ -18,14 +19,15 @@ function headHtml(book) {
         <div class="muted small mono">${esc(ids)}</div>
         <div class="price-big">${yen(book.listPrice)}</div>
       </div>
-      <button type="button" class="icon-btn" data-act="close" aria-label="閉じる">✕</button>
+      <button type="button" class="icon-btn" data-act="close" aria-label="閉じる">${icon("close", 20)}</button>
     </div>`;
 }
 
 function sheetHtml(book) {
-  const finish = book.status === DONE ? "" : `<button type="button" class="btn finish wide" data-act="finish">📖 読了にする（入金）</button>`;
+  const finish = book.status === DONE ? "" : `<button type="button" class="btn finish wide" data-act="finish">${icon("check", 20)}読了にする（入金）</button>`;
   return `
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(book.title)}">
+    <div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(book.title)}">
+      <div class="grabber" aria-hidden="true"></div>
       ${headHtml(book)}
       <form class="book-form" novalidate>
         ${finish}
@@ -118,5 +120,5 @@ export async function openDetail(id) {
   document.body.append(overlay);
   document.body.classList.add("sheet-open");
   wire(overlay, book);
-  overlay.querySelector('[data-act="close"]').focus({ preventScroll: true });
+  overlay.querySelector(".sheet").focus({ preventScroll: true }); // 読み上げ用にシートへ。ボタンに枠を出さない
 }

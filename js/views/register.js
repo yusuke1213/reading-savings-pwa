@@ -4,6 +4,7 @@ import { lookupIsbn, parseIsbn } from "../lookup.js";
 import { DONE, createBook, validateBook } from "../model.js";
 import { coverHtml, esc, toast } from "../ui.js";
 import { bookFieldsHtml, readBookFields, wireBookFields } from "./book-form.js";
+import { icon } from "../icons.js";
 import { openDetail } from "./detail.js";
 import { openScanner } from "./scan-view.js";
 
@@ -17,9 +18,12 @@ const SOURCE_NOTE = {
 function isbnStepHtml() {
   return `
     <section class="card">
-      <h2>本を登録する</h2>
-      <button type="button" class="btn scan-btn wide" id="scanBtn">📷 カメラでバーコードを読む</button>
-      <div class="or"><span>または ISBN を入力</span></div>
+      <button type="button" class="scan-btn" id="scanBtn">
+        <span class="scan-ico">${icon("camera", 26)}</span>
+        <span class="scan-text"><b>バーコードを読み取る</b><small>裏表紙の上段（978…）にカメラを向けます</small></span>
+        ${icon("chevronRight", 20)}
+      </button>
+      <div class="or"><span>または番号を入力</span></div>
       <form id="isbnForm" class="isbn-form" autocomplete="off" novalidate>
         <label for="isbnInput">ISBN（13桁・裏表紙の 978… の番号）</label>
         <div class="isbn-row">

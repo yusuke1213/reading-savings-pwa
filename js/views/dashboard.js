@@ -6,6 +6,7 @@ import {
   PERIOD_KINDS, PERIOD_LABELS, PREVIOUS_LABEL, UNIT_TITLE, balanceSeries, bucketUnit, buildBuckets, canShift,
   doneInRange, genreBreakdown, heatmapWeeks, periodRange, ratingDistribution, shiftAnchor, statusBreakdown, summarize,
 } from "../stats.js";
+import { icon } from "../icons.js";
 import { esc } from "../ui.js";
 import {
   balanceTableHtml, barChart, bucketTableHtml, hbarsHtml, heatLegendHtml, heatmap, lineChart, statusBarHtml, yen,
@@ -36,9 +37,9 @@ function periodNavHtml(range) {
   const nextDisabled = shiftAnchor(state.kind, range.start, 1) > todayLocal();
   return `
     <div class="period-nav">
-      <button type="button" class="icon-btn" data-shift="-1" aria-label="前の期間">‹</button>
+      <button type="button" class="icon-btn" data-shift="-1" aria-label="前の期間">${icon("chevronLeft", 20)}</button>
       <span class="period-label">${esc(range.label)}</span>
-      <button type="button" class="icon-btn" data-shift="1" aria-label="次の期間" ${nextDisabled ? "disabled" : ""}>›</button>
+      <button type="button" class="icon-btn" data-shift="1" aria-label="次の期間" ${nextDisabled ? "disabled" : ""}>${icon("chevronRight", 20)}</button>
     </div>`;
 }
 
@@ -64,7 +65,7 @@ function heroHtml(s, range) {
       <div class="hero-label">${esc(heroLabel(range))}</div>
       <div class="hero-value">${yen(s.amount)}</div>
       ${deltaHtml(s, range)}
-      <div class="hero-sub">総残高 <b>${yen(s.totalBalance)}</b>・今月 <b>+${yen(s.thisMonth)}</b>・1冊平均 <b>${yen(s.avgPrice)}</b></div>
+      <div class="hero-sub"><span>総残高 <b>${yen(s.totalBalance)}</b></span><span>今月 <b>+${yen(s.thisMonth)}</b></span><span>1冊平均 <b>${yen(s.avgPrice)}</b></span></div>
     </section>`;
 }
 

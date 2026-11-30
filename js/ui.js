@@ -24,7 +24,7 @@ export function toast(message) {
 
 /* ---------- 表紙 ---------- */
 
-const SPINE_COLORS = ["#1e3a6b", "#8a5a33", "#5b6b3a", "#7a2f3b", "#3f5f73", "#6b4f7a"];
+const SPINE_COLORS = ["#2b3a52", "#5b4a39", "#3d5547", "#6a3f3a", "#4a5868", "#57506a"]; // 落ち着いた布装の色
 
 function colorFor(id) {
   const h = [...String(id)].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7);
