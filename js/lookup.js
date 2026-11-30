@@ -97,11 +97,21 @@ export function pagesFromOnix(onix) {
   return pages ? toIntOrNull(pages.ExtentValue) : null;
 }
 
+/** 出版社の内容紹介（TextType 03=内容紹介 → 02=短い紹介 → 04=目次 以外の順）。なければ "" */
+export function descriptionFromOnix(onix) {
+  const texts = onix?.CollateralDetail?.TextContent;
+  if (!Array.isArray(texts)) return "";
+  const pick = (type) => texts.find((t) => t.TextType === type && t.Text)?.Text;
+  return String(pick("03") || pick("02") || "").trim();
+}
+
 /** openBD の1件分（null 可）を Book の入力形式にする */
 export function parseOpenBd(entry) {
   if (!entry || !entry.summary) return null;
   const s = entry.summary;
-  const title = [s.title, s.volume].filter(Boolean).join(" ");
+  // 文庫など叢書に入っている本の volume は叢書の通し番号（例: 角川文庫「し57-3」）なので書名に付けない。
+  // 本当の巻数は書名そのものに含まれている（例:「孟嘗君. 3」）
+  const title = s.series ? s.title : [s.title, s.volume].filter(Boolean).join(" ");
   if (!title) return null;
   return {
     isbn: s.isbn,
@@ -160,6 +170,17 @@ async function fetchJson(url, source) {
 async function fetchOpenBd(isbn) {
   const json = await fetchJson(OPENBD_URL + isbn, "openBD");
   return parseOpenBd(Array.isArray(json) ? json[0] : null);
+}
+
+/** 内容紹介だけを取る（AI の紹介文の根拠にする）。取れなければ "" */
+export async function fetchDescription(isbn) {
+  if (!isbn) return "";
+  try {
+    const json = await fetchJson(OPENBD_URL + isbn, "openBD");
+    return descriptionFromOnix(Array.isArray(json) ? json[0]?.onix : null);
+  } catch {
+    return ""; // 内容紹介なしでも紹介文は作れるので、失敗は無視する
+  }
 }
 
 async function fetchGoogleBooks(isbn) {

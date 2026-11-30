@@ -74,3 +74,9 @@ test("toIntOrNull / applyStatusRules", () => {
   assert.equal(applyStatusRules({ status: "読了", readOn: "" }, "2026-11-28").readOn, "2026-11-28");
   assert.equal(applyStatusRules({ status: "積読", readOn: "" }, "2026-11-28").readOn, "");
 });
+
+test("parseOpenBd: 叢書の通し番号（volume）は書名に付けない", () => {
+  const e = (summary) => ({ summary: { isbn: "9784041026229", publisher: "", cover: "", author: "", ...summary }, onix: {} });
+  assert.equal(parseOpenBd(e({ title: "小説君の名は。", volume: "し57-3", series: "角川文庫" })).title, "小説君の名は。");
+  assert.equal(parseOpenBd(e({ title: "ある全集", volume: "第2巻", series: "" })).title, "ある全集 第2巻");
+});

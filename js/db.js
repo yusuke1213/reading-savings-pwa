@@ -1,7 +1,7 @@
-// IndexedDB の薄いラッパ。store: books（keyPath id）, meta（key-value）
+// IndexedDB の薄いラッパ。store: books（keyPath id）, meta（key-value）, recs（AI のおすすめ, keyPath id）
 
 const DB_NAME = "reading-savings";
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 2: おすすめ（recs）ストアを追加
 let dbPromise = null;
 
 function upgrade(db) {
@@ -10,6 +10,7 @@ function upgrade(db) {
     books.createIndex("status", "status");
   }
   if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+  if (!db.objectStoreNames.contains("recs")) db.createObjectStore("recs", { keyPath: "id" });
 }
 
 function openDb() {
@@ -53,8 +54,18 @@ export const replaceAllBooks = (books) =>
     s.clear();
     books.forEach((b) => s.put(b));
   });
+/* おすすめ（貯金には入らない。AI が提案した本） */
+export const getAllRecs = () => run("recs", "readonly", (s) => s.getAll());
+export const getRec = (id) => run("recs", "readonly", (s) => s.get(id));
+export const deleteRec = (id) => run("recs", "readwrite", (s) => s.delete(id));
+/** おすすめを入れ替える（更新ボタンで新しい提案に差し替え） */
+export const replaceAllRecs = (recs) =>
+  run("recs", "readwrite", (s) => {
+    s.clear();
+    recs.forEach((r) => s.put(r));
+  });
 export const clearBooks = () => run("books", "readwrite", (s) => s.clear());
-export const getMeta =(key) => run("meta", "readonly", (s) => s.get(key));
+export const getMeta = (key) => run("meta", "readonly", (s) => s.get(key));
 export const setMeta = (key, value) => run("meta", "readwrite", (s) => s.put(value, key));
 
 /** ブラウザに「消さないで」と頼む（iOS では主にホーム画面追加時に有効） */

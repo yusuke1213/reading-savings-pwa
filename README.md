@@ -49,6 +49,33 @@ node tools/convert-mulmo.mjs ../../data/reading-savings/items -o backup-initial.
 - できた `backup-initial.json` を iPhone に送り、アプリの「設定 → バックアップを読み込む」で読み込みます
 - `backup*.json` は個人データなので `.gitignore` で除外しています
 
+## AI 機能（Claude）
+
+おすすめの本の提案と、あらすじ・紹介文の作成に Claude API（`claude-opus-5-5`）を使います。
+APIキーをアプリに入れると誰でも抜き取れてしまうため、`worker/` の中継サーバー（Cloudflare Workers）にだけ置きます。
+
+```
+アプリ（GitHub Pages） → 中継サーバー（Cloudflare Workers・APIキーと合言葉はシークレット） → Claude API
+```
+
+### 中継サーバーの準備（初回だけ）
+
+```sh
+cd worker
+npm install
+npx wrangler login                          # ブラウザで Cloudflare にログイン
+npx wrangler secret put ANTHROPIC_API_KEY   # Anthropic Console の APIキーを貼り付け
+npx wrangler secret put ACCESS_CODE         # アプリで使う合言葉を決めて入力
+npx wrangler deploy                         # https://reading-savings-ai.<名前>.workers.dev が発行される
+```
+
+アプリの「設定 → AI（Claude）」に、発行された URL と合言葉を入れて「接続テスト」→「保存する」。
+使いすぎを防ぐため、Anthropic Console で月の利用上限を設定してください。
+
+- おすすめ: 読書の記録をもとに候補を出してもらい、アプリ側で openBD（予備: Google Books）にある本か確かめ、確認できた本だけを種類ごとに2冊表示します
+- あらすじ・紹介文: openBD の内容紹介があればそれを根拠にします。中身を確かめられない本は控えめな紹介になります
+- 中継サーバーのテスト: `cd worker && npm test`
+
 ## 出典
 
 - 書誌情報・定価: [openBD](https://openbd.jp/)（予備: Google Books API）

@@ -51,6 +51,10 @@ export function createBook(input, now = new Date().toISOString()) {
     rating: toIntOrNull(input.rating),
     review: str(input.review),
     library: Boolean(input.library),
+    aiSynopsis: str(input.aiSynopsis), // AI が作ったあらすじ（ネタバレなし）
+    aiPitch: str(input.aiPitch), // AI が作った紹介文
+    aiConfidence: str(input.aiConfidence), // "high" | "low"（中身を確かに知らないときは low）
+    aiAt: str(input.aiAt), // 作成日時
     source: str(input.source) || "manual",
     createdAt: now,
     updatedAt: now,

@@ -1,5 +1,6 @@
 // 本の詳細シート（下から出るモーダル）。まず「閲覧」を見せ、「編集する」で入力フォームに切り替える。
 // 保存・削除後は "books-changed" イベントを投げる。
+import { requestBlurb } from "../ai.js";
 import { deleteBook, getBook, putBook } from "../db.js";
 import { DONE, coverCandidates, updateBook, validateBook } from "../model.js";
 import { icon } from "../icons.js";
@@ -13,7 +14,7 @@ const dotDate = (d) => (d ? d.replace(/-/g, ".") : "");
 
 /* ---------- 閲覧 ---------- */
 
-function heroHtml(book) {
+export function heroHtml(book) {
   const bg = coverCandidates(book)[0];
   return `
     <div class="bk-hero">
@@ -37,7 +38,7 @@ function starsHtml(book) {
   return `<div class="bk-stars" aria-label="評価 ${book.rating}"><span>${on}</span><span class="off">${off}</span></div>`;
 }
 
-function factsHtml(book) {
+export function factsHtml(book) {
   const perPage = Number.isInteger(book.listPrice) && book.pages > 0 ? `¥${(book.listPrice / book.pages).toFixed(2)}` : "—";
   const pages = book.pages ? `${book.pages.toLocaleString("ja-JP")}<small>p</small>` : "—";
   return `
@@ -51,6 +52,21 @@ function factsHtml(book) {
 function reviewHtml(book) {
   if (!book.review) return "";
   return `<figure class="bk-review"><figcaption>感想</figcaption><blockquote>${esc(book.review)}</blockquote></figure>`;
+}
+
+/** AI のあらすじ・紹介文（あれば表示、なければ作るボタン） */
+function aiHtml(book) {
+  if (!book.aiPitch) {
+    return `<button type="button" class="ai-btn" data-act="blurb">${icon("sparkle", 18)}<span>AIであらすじと紹介文を作る</span></button>`;
+  }
+  const low = book.aiConfidence === "low" ? "中身を確かめられなかったため、控えめな紹介にしています。" : "";
+  return `
+    <section class="ai-card">
+      <header>${icon("sparkle", 16)}<span>AIによる紹介</span><button type="button" class="text-btn small" data-act="blurb">作り直す</button></header>
+      ${book.aiSynopsis ? `<h4>あらすじ</h4><p>${esc(book.aiSynopsis)}</p>` : ""}
+      <h4>紹介</h4><p class="ai-pitch">${esc(book.aiPitch)}</p>
+      <p class="ai-note">AIが作成した文章です。${low}</p>
+    </section>`;
 }
 
 function metaHtml(book) {
@@ -74,6 +90,7 @@ function viewHtml(book) {
       ${starsHtml(book)}
       ${factsHtml(book)}
       ${reviewHtml(book)}
+      ${aiHtml(book)}
       ${metaHtml(book)}
       <div class="bk-actions">
         ${finish}
@@ -103,14 +120,14 @@ function editHtml(book) {
 
 /* ---------- 切り替え・保存・削除 ---------- */
 
-function close(overlay) {
+export function close(overlay) {
   overlay.remove();
   document.body.classList.remove("sheet-open");
   document.removeEventListener("keydown", overlay._onKey);
   lastFocus?.focus?.({ preventScroll: true });
 }
 
-function changed(message) {
+export function changed(message) {
   toast(message);
   window.dispatchEvent(new CustomEvent(BOOKS_CHANGED));
 }
@@ -155,6 +172,23 @@ async function save(overlay, form, book) {
   showView(overlay, next); // 保存後は閲覧に戻る（シートは開いたまま）
 }
 
+async function makeBlurb(overlay, book, btn) {
+  btn.disabled = true;
+  btn.querySelector("span")?.replaceChildren("AIが書いています…（20〜40秒）");
+  if (!btn.querySelector("span")) btn.textContent = "作成中…";
+  try {
+    const next = updateBook(book, await requestBlurb(book));
+    await putBook(next);
+    overlay._book = next;
+    showView(overlay, next);
+    changed("紹介文を作りました");
+  } catch (err) {
+    btn.disabled = false;
+    toast(err.message);
+    showView(overlay, book);
+  }
+}
+
 async function remove(overlay, book) {
   if (!confirm(`「${book.title}」を削除しますか？\nこの操作は取り消せません。`)) return;
   try {
@@ -177,9 +211,22 @@ function wire(overlay) {
     if (act === "finish") showEdit(overlay, book, true);
     if (act === "view") showView(overlay, book);
     if (act === "delete") remove(overlay, book);
+    if (act === "blurb") makeBlurb(overlay, book, e.target.closest("[data-act]"));
   });
+}
+
+/** 下から出るシートの枠を作る（本の詳細・おすすめの詳細で共通） */
+export function mountSheet(label) {
+  document.querySelector(".overlay")?.remove();
+  lastFocus = document.activeElement;
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  overlay.innerHTML = `<div class="sheet book-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(label)}"></div>`;
+  document.body.append(overlay);
+  document.body.classList.add("sheet-open");
   overlay._onKey = (e) => e.key === "Escape" && close(overlay);
   document.addEventListener("keydown", overlay._onKey);
+  return overlay;
 }
 
 /** id の本の詳細シートを開く */
@@ -191,14 +238,8 @@ export async function openDetail(id) {
     return toast(`読み込めませんでした: ${err.message}`);
   }
   if (!book) return toast("この本は見つかりませんでした");
-  document.querySelector(".overlay")?.remove();
-  lastFocus = document.activeElement;
-  const overlay = document.createElement("div");
-  overlay.className = "overlay";
-  overlay.innerHTML = `<div class="sheet book-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(book.title)}"></div>`;
+  const overlay = mountSheet(book.title);
   overlay._book = book;
-  document.body.append(overlay);
-  document.body.classList.add("sheet-open");
   showView(overlay, book);
   wire(overlay);
   overlay.querySelector(".sheet").focus({ preventScroll: true }); // 読み上げ用にシートへ。ボタンに枠を出さない

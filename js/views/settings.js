@@ -1,4 +1,5 @@
 // 設定画面: データの状況、バックアップの書き出し / 読み込み（マージ・上書き）、全削除、アプリ情報。
+import { getAiConfig, isAiReady, pingAi, saveAiConfig } from "../ai.js";
 import { backupFileName, buildBackup, parseBackup, planMerge } from "../backup.js";
 import { clearBooks, getAllBooks, getMeta, putBooks, replaceAllBooks, setMeta } from "../db.js";
 import { countByStatus } from "../model.js";
@@ -201,12 +202,63 @@ async function clearAll(books) {
 
 /* ---------- 画面 ---------- */
 
+/* ---------- AI（Claude） ---------- */
+
+function aiHtml(cfg) {
+  const status = isAiReady(cfg) ? '<span class="pill ok">設定済み</span>' : '<span class="pill">未設定</span>';
+  return `
+    <section class="card">
+      <h2>AI（Claude）${status}</h2>
+      <p class="small muted">おすすめの本の提案と、あらすじ・紹介文の作成に使います。合言葉はこの端末にだけ保存されます。</p>
+      <form class="ai-form" data-role="ai-form" autocomplete="off">
+        <label class="field">接続先 URL<input name="endpoint" type="url" inputmode="url" placeholder="https://reading-savings-ai.xxxx.workers.dev" value="${esc(cfg.endpoint)}"></label>
+        <label class="field">合言葉<input name="code" type="password" autocomplete="off" value="${esc(cfg.code)}"></label>
+        <div class="actions">
+          <button type="button" class="btn" data-act="ai-test">接続テスト</button>
+          <button type="submit" class="btn primary">保存する</button>
+        </div>
+        <p class="msg" data-role="ai-msg" role="status"></p>
+      </form>
+    </section>`;
+}
+
+function aiFormValues(root) {
+  const form = root.querySelector('[data-role="ai-form"]');
+  return { endpoint: form.elements.endpoint.value, code: form.elements.code.value };
+}
+
+async function saveAi(root) {
+  try {
+    await saveAiConfig(aiFormValues(root));
+    toast("AI の設定を保存しました");
+    render(root);
+  } catch (err) {
+    toast(`保存できませんでした: ${err.message}`);
+  }
+}
+
+async function testAi(root) {
+  const msg = root.querySelector('[data-role="ai-msg"]');
+  msg.className = "msg loading";
+  msg.textContent = "接続しています…";
+  try {
+    await saveAiConfig(aiFormValues(root));
+    const res = await pingAi();
+    msg.className = "msg ok-text";
+    msg.textContent = `接続できました（${res.model}）`;
+  } catch (err) {
+    msg.className = "msg error";
+    msg.textContent = err.message;
+  }
+}
+
 function wire(root, books) {
   root.onclick = (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "export") exportBackup(root, books);
     if (act === "import") runImport(root, books.length);
     if (act === "clear") clearAll(books);
+    if (act === "ai-test") testAi(root);
   };
   root.querySelector('[data-role="file"]').addEventListener("change", (e) => onFileChosen(root, e.target));
 }
@@ -214,13 +266,17 @@ function wire(root, books) {
 export async function render(root) {
   root.onclick = null;
   pendingImport = null;
-  let books, lastBackupAt;
+  let books, lastBackupAt, aiCfg;
   try {
-    [books, lastBackupAt] = await Promise.all([getAllBooks(), getMeta("lastBackupAt")]);
+    [books, lastBackupAt, aiCfg] = await Promise.all([getAllBooks(), getMeta("lastBackupAt"), getAiConfig()]);
   } catch (err) {
     root.innerHTML = `<p class="error">データを読み込めませんでした: ${esc(err.message)}</p>`;
     return;
   }
-  root.innerHTML = dataHtml(books, await isPersisted()) + exportHtml(books, lastBackupAt) + importHtml() + dangerHtml(books) + aboutHtml();
+  root.innerHTML = dataHtml(books, await isPersisted()) + aiHtml(aiCfg) + exportHtml(books, lastBackupAt) + importHtml() + dangerHtml(books) + aboutHtml();
+  root.querySelector('[data-role="ai-form"]').addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveAi(root);
+  });
   wire(root, books);
 }

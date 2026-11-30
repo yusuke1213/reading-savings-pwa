@@ -1,0 +1,11 @@
+{
+  // 読書貯金 AI 中継サーバー。シークレット（ANTHROPIC_API_KEY / ACCESS_CODE）は wrangler secret put で登録する
+  "name": "reading-savings-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://yusuke1213.github.io,http://localhost:8080,http://127.0.0.1:8765"
+  },
+  "observability": { "enabled": true }
+}
