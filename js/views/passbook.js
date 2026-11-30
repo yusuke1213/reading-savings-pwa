@@ -1,8 +1,8 @@
-// 通帳画面（銀行アプリ風）: 口座カード・クイック操作・今月のまとめ・入出金明細（新しい順・月ごと）。
+// 通帳画面（銀行アプリ風）: 口座カード・クイック操作・入出金明細（新しい順・月ごと）。
 // ¥（定価）/ ページ数 の単位切替。明細や入金予定をタップすると詳細シート。
 import { getAllBooks, getMeta, setMeta } from "../db.js";
 import { icon } from "../icons.js";
-import { UNITS, buildLedger, passbookSummary, todayLocal, unitValue } from "../model.js";
+import { UNITS, buildLedger, passbookSummary, unitValue } from "../model.js";
 import { esc, stars } from "../ui.js";
 import { openDetail } from "./detail.js";
 
@@ -60,25 +60,6 @@ function quickActionsHtml() {
   return `<nav class="quick-actions" aria-label="クイック操作">${items
     .map(([href, ico, label]) => `<a href="${href}"><span class="qa-ico">${icon(ico, 22)}</span><span>${label}</span></a>`)
     .join("")}</nav>`;
-}
-
-/* ---------- 今月のまとめ ---------- */
-
-function monthSummaryHtml(books, s) {
-  const month = todayLocal().slice(0, 7);
-  const thisMonth = buildLedger(books, unit).filter((r) => (r.book.readOn || "").startsWith(month));
-  const sum = thisMonth.reduce((t, r) => t + (r.amount ?? 0), 0);
-  return `
-    <section class="bank-panel month-panel">
-      <div class="mp-main">
-        <span class="mp-label">${Number(month.slice(5))}月の入金</span>
-        <span class="mp-value plus">+${big(sum)}</span>
-      </div>
-      <div class="mp-sub">
-        <div><span>入金予定</span><b>${plain(s.pendingSum)}</b></div>
-        <div><span>入金回数（累計）</span><b>${s.count}回</b></div>
-      </div>
-    </section>`;
 }
 
 /* ---------- 入出金明細 ---------- */
@@ -160,7 +141,6 @@ function paint(root, books) {
     <div class="bank">
       ${accountCardHtml(s)}
       ${quickActionsHtml()}
-      ${monthSummaryHtml(books, s)}
       ${historyHtml(buildLedger(books, unit))}
       ${missingHtml(s.missing)}
       ${pendingHtml(s.pending)}

@@ -340,14 +340,6 @@ textarea { resize: vertical; }
 
 .bank-panel { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .plus { color: var(--deposit); }
-.month-panel { padding: 16px; }
-.mp-main { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.mp-label { color: var(--ink-2); font-size: 13px; }
-.mp-value { font-size: 24px; font-weight: 600; }
-.mp-value .yen-unit { font-size: 13px; }
-.mp-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.mp-sub span { display: block; color: var(--muted); font-size: 11px; }
-.mp-sub b { font-size: 15px; font-weight: 600; }
 
 .panel-head { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px 10px; }
 .panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
