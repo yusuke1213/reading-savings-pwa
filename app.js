@@ -1,9 +1,10 @@
-// 起動処理と画面切替（#passbook / #shelf / #register / #settings のハッシュルーティング）。
+// 起動処理と画面切替（#passbook / #shelf / #register / #dashboard / #settings のハッシュルーティング）。
 import { requestPersistence } from "./js/db.js";
 import { setupPwa } from "./js/pwa.js";
 import { esc, installCoverFallback } from "./js/ui.js";
 import { BOOKS_CHANGED } from "./js/views/detail.js";
 import * as bookshelfView from "./js/views/bookshelf.js";
+import * as dashboardView from "./js/views/dashboard.js";
 import * as passbookView from "./js/views/passbook.js";
 import * as registerView from "./js/views/register.js";
 import * as settingsView from "./js/views/settings.js";
@@ -12,6 +13,7 @@ const ROUTES = {
   passbook: { title: "読書貯金", view: passbookView },
   shelf: { title: "本棚", view: bookshelfView },
   register: { title: "本を登録", view: registerView },
+  dashboard: { title: "ダッシュボード", view: dashboardView },
   settings: { title: "設定", view: settingsView },
 };
 const DEFAULT_ROUTE = "passbook";
@@ -30,6 +32,8 @@ function navigate(name) {
 }
 
 async function renderCurrent() {
+  root.onclick = null; // 前の画面のイベントを持ち越さない
+  root.onchange = null;
   try {
     await ROUTES[currentRoute()].view.render(root, { navigate });
   } catch (err) {
@@ -40,7 +44,7 @@ async function renderCurrent() {
 function show() {
   const name = currentRoute();
   titleEl.textContent = ROUTES[name].title;
-  document.querySelectorAll(".tabbar a").forEach((a) => a.classList.toggle("on", a.dataset.route === name));
+  document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name));
   window.scrollTo(0, 0);
   return renderCurrent();
 }
