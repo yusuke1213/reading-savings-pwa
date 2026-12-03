@@ -211,7 +211,7 @@ function aiHtml(cfg) {
       <h2>AI（Claude）${status}</h2>
       <p class="small muted">おすすめの本の提案と、あらすじ・紹介文の作成に使います。合言葉はこの端末にだけ保存されます。</p>
       <form class="ai-form" data-role="ai-form" autocomplete="off">
-        <label class="field">接続先 URL<input name="endpoint" type="url" inputmode="url" placeholder="https://reading-savings-ai.xxxx.workers.dev" value="${esc(cfg.endpoint)}"></label>
+        <label class="field">接続先 URL<input name="endpoint" type="url" inputmode="url" placeholder="https://reading-savings-ai.book-bank-pnct.workers.dev" value="${esc(cfg.endpoint)}"></label>
         <label class="field">合言葉<input name="code" type="password" autocomplete="off" value="${esc(cfg.code)}"></label>
         <div class="actions">
           <button type="button" class="btn" data-act="ai-test">接続テスト</button>

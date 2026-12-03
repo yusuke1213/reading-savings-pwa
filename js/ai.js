@@ -5,7 +5,7 @@ import { lookupIsbn, fetchDescription, parseIsbn } from "./lookup.js";
 import { DONE, todayLocal, toHalfWidthDigits } from "./model.js";
 
 /** 公開済みの中継サーバー（設定画面で変更可。空なら AI 機能は使えない） */
-export const DEFAULT_ENDPOINT = "";
+export const DEFAULT_ENDPOINT = "https://reading-savings-ai.book-bank-pnct.workers.dev";
 export const KIND_LABELS = { 傾向: "あなたの傾向から", 冒険枠: "冒険枠", 話題: "世間で話題" };
 export const REC_KINDS = Object.keys(KIND_LABELS);
 const PER_KIND = 2;
