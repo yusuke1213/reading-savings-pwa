@@ -1,6 +1,7 @@
 // 読書貯金 AI 中継サーバー（Cloudflare Workers）。
 // - APIキー（ANTHROPIC_API_KEY）と合言葉（ACCESS_CODE）は Cloudflare のシークレットにだけ置く
 // - 許可したサイト（ALLOWED_ORIGINS）から、合言葉つきのリクエストだけを受け付ける
+// - 合言葉は本文（JSON の accessCode）で受け取る。ヘッダーは Cloudflare のログ（wrangler tail 等）にそのまま残るため使わない
 // - POST /ping（接続確認） /recommend（おすすめ） /blurb（あらすじ・紹介文）
 import Anthropic from "@anthropic-ai/sdk";
 import {
@@ -27,7 +28,7 @@ function corsHeaders(origin) {
   if (origin) {
     h["Access-Control-Allow-Origin"] = origin;
     h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    h["Access-Control-Allow-Headers"] = "Content-Type, X-Access-Code";
+    h["Access-Control-Allow-Headers"] = "Content-Type";
     h["Access-Control-Max-Age"] = "86400";
   }
   return h;
@@ -104,8 +105,8 @@ function errorResponse(err, headers) {
 
 async function route(request, env) {
   if (request.method !== "POST") throw new HttpError("POST で送ってください", 405);
-  if (!(await codeMatches(request.headers.get("X-Access-Code"), env.ACCESS_CODE))) throw new HttpError("合言葉が違います", 401);
   const body = await readBody(request);
+  if (!(await codeMatches(typeof body.accessCode === "string" ? body.accessCode : "", env.ACCESS_CODE))) throw new HttpError("合言葉が違います", 401);
   const path = new URL(request.url).pathname;
   if (path === "/ping") return { ok: true, model: MODEL };
   if (path === "/recommend") return recommend(env, body);

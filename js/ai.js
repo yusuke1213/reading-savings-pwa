@@ -46,8 +46,9 @@ async function callAi(path, body) {
   try {
     const res = await fetch(cfg.endpoint + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Access-Code": cfg.code },
-      body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json" },
+      // 合言葉は本文に入れる（ヘッダーはサーバー側のログにそのまま残るため）
+      body: JSON.stringify({ ...body, accessCode: cfg.code }),
       signal: controller.signal,
     });
     if (!res.ok) throw new AiError(await readError(res));
