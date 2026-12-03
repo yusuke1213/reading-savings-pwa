@@ -1,4 +1,4 @@
-// 起動処理と画面切替（#passbook / #shelf / #register / #dashboard / #settings のハッシュルーティング）。
+// 起動処理と画面切替（#passbook / #shelf / #librarian / #dashboard / #settings / #register のハッシュルーティング）。
 import { requestPersistence } from "./js/db.js";
 import { icon } from "./js/icons.js";
 import { setupPwa } from "./js/pwa.js";
@@ -6,6 +6,7 @@ import { esc, installCoverFallback } from "./js/ui.js";
 import { BOOKS_CHANGED } from "./js/views/detail.js";
 import * as bookshelfView from "./js/views/bookshelf.js";
 import * as dashboardView from "./js/views/dashboard.js";
+import * as librarianView from "./js/views/librarian.js";
 import * as passbookView from "./js/views/passbook.js";
 import * as registerView from "./js/views/register.js";
 import * as settingsView from "./js/views/settings.js";
@@ -13,7 +14,8 @@ import * as settingsView from "./js/views/settings.js";
 const ROUTES = {
   passbook: { title: "読書貯金", view: passbookView },
   shelf: { title: "本棚", view: bookshelfView },
-  register: { title: "本を登録", view: registerView },
+  librarian: { title: "司書室", view: librarianView },
+  register: { title: "本を登録", view: registerView }, // タブには出さず、通帳の「入金」から開く
   dashboard: { title: "ダッシュボード", view: dashboardView },
   settings: { title: "設定", view: settingsView },
 };
